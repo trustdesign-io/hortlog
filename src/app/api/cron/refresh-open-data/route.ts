@@ -1,5 +1,6 @@
 /**
- * Daily cron job: re-fetches open data for species not refreshed in 25 days (so each about monthly).
+ * Daily cron job: re-fetches open data for species not refreshed in 25 days (so each about monthly),
+ * and looks again for a reference photo for any species still without one.
  * Secured by CRON_SECRET (set in Vercel); scheduled in vercel.json, 03:17 UTC daily.
  * Also handles the one-time backfill (same logic, no minimum age filter).
  *
