@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { fetchOpenData, wcvpFields } from '@/lib/open-data'
+import { fillMissingPhotos, type PhotoFillResult } from '@/lib/reference-photos'
 
 const BATCH_SIZE = 20
 const REFRESH_INTERVAL_DAYS = 25
@@ -8,11 +9,13 @@ export interface RefreshResult {
   total: number
   updated: number
   failed: number
+  photos: PhotoFillResult
 }
 
 /**
  * Re-fetches open data (conservation status, range, habitat…) for species.
  * `all`: every species; otherwise those never fetched or not fetched in 25 days.
+ * Then looks again for a reference photo for every species still without one.
  */
 export async function refreshOpenData({ all = false }: { all?: boolean } = {}): Promise<RefreshResult> {
   const backfill = all
@@ -66,5 +69,7 @@ export async function refreshOpenData({ all = false }: { all?: boolean } = {}): 
     )
   }
 
-  return { total: species.length, updated, failed }
+  const photos = await fillMissingPhotos()
+
+  return { total: species.length, updated, failed, photos }
 }
